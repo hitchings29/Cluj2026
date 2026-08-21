@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluj-Napoca & Transylvania Trip Companion</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cluj Trip">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        },
+                        accent: {
+                            teal: '#14b8a6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS & JS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar for seamless mobile scroll */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.7);
+        }
+        /* Leaflet popup dark mode overrides */
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+        }
+        .leaflet-popup-content {
+            margin: 10px 12px !important;
+            font-family: 'Inter', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex justify-center items-center p-0 sm:p-4">
+
+    <!-- Mobile App Viewport Container -->
+    <div class="w-full sm:max-w-md bg-slate-900 sm:rounded-3xl shadow-2xl border border-slate-800 flex flex-col h-screen sm:h-[880px] overflow-hidden relative">
+
+        <!-- App Header Bar -->
+        <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 pt-5 pb-3 sticky top-0 z-30">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-[10px] font-bold tracking-widest text-brand-400 uppercase">Wizz Air #FW344T</span>
+                </div>
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-teal-400 border border-teal-500/20">CONFIRMED</span>
+            </div>
+            
+            <div class="flex justify-between items-end">
+                <div>
+                    <h1 class="text-xl font-extrabold text-white tracking-tight">Cluj & Transylvania</h1>
+                    <p class="text-xs text-slate-400 font-medium">Fri, 9 Oct – Mon, 12 Oct • Christian & Mandy</p>
+                </div>
+                <div class="flex gap-1.5">
+                    <button id="install-app-btn" onclick="toggleModal('install-modal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700/60 transition active:scale-95" title="Mobile App Info">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18V6m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"></path></svg>
+                    </button>
+                    <button id="quick-convert-btn" onclick="toggleModal('currency-modal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-brand-300 border border-slate-700/60 transition active:scale-95" title="Currency Converter">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs (4 Columns) -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800/80 mt-3 text-[11px] font-semibold">
+                <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn py-1.5 rounded-lg text-center transition-all bg-brand-600 text-white shadow-md">Itinerary</button>
+                <button onclick="switchTab('booking')" id="tab-booking" class="tab-btn py-1.5 rounded-lg text-center transition-all text-slate-400 hover:text-white">Flights & Stay</button>
+                <button onclick="switchTab('explorer')" id="tab-explorer" class="tab-btn py-1.5 rounded-lg text-center transition-all text-slate-400 hover:text-white">Day Trips</button>
+                <button onclick="switchTab('map')" id="tab-map" class="tab-btn py-1.5 rounded-lg text-center transition-all text-slate-400 hover:text-white flex items-center justify-center gap-0.5">
+                    <span>🗺️</span> Map
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Container -->
+        <main class="flex-1 overflow-y-auto px-4 py-4 space-y-5 pb-20">
+
+            <!-- ================= ITINERARY TAB ================= -->
+            <div id="view-itinerary" class="tab-view space-y-4">
+                
+                <!-- Day Filter Segmented Controls -->
+                <div class="flex space-x-2 overflow-x-auto pb-1 no-scrollbar">
+                    <button onclick="filterDay('all')" id="day-all" class="day-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/40 whitespace-nowrap">All Days</button>
+                    <button onclick="filterDay('day1')" id="day-day1" class="day-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">Sat 10 Oct</button>
+                    <button onclick="filterDay('day2')" id="day-day2" class="day-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">Sun 11 Oct</button>
+                    <button onclick="filterDay('day3')" id="day-day3" class="day-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">Mon 12 Oct</button>
+                </div>
+
+                <!-- Day 1 Timeline Block -->
+                <div class="day-block day1 space-y-3">
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-xs font-extrabold tracking-wider text-brand-400 uppercase flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-400"></span> Day 1 • Saturday 10 Oct
+                        </span>
+                        <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">Cluj Exploration</span>
+                    </div>
+
+                    <div class="relative pl-6 border-l-2 border-slate-800 space-y-4">
+                        <!-- Item 1 -->
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-teal-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-teal-400">01:15 AM (Overnight Fri)</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Arrival at Cluj International Airport</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Collect luggage & take a 15-min Uber/Bolt ride (~30-40 RON / £5-7) directly to studio accommodation. Check in using keybox.
+                            </p>
+                        </div>
+
+                        <!-- Item 2 -->
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-brand-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-brand-300">10:00 AM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Unirii Square & St. Michael's Church</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Stroll through the city heart, admire Gothic architecture, view Matthias Corvinus Statue, and grab specialty coffee at Olivo or Meron.
+                            </p>
+                        </div>
+
+                        <!-- Item 3 -->
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-brand-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-brand-300">02:00 PM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Bánffy Palace & Medieval Walls</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Visit Cluj National Art Museum housed in the Baroque Bánffy Palace, followed by a walk along historic Strada Potaissa.
+                            </p>
+                        </div>
+
+                        <!-- Item 4 -->
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-amber-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-amber-300">06:00 PM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Sunset at Cetățuia Park Panorama</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Walk up the hill for sweeping panoramic views of Cluj-Napoca. Enjoy authentic dinner nearby (Try *Roata* or *Klausen Burger*).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 2 Timeline Block -->
+                <div class="day-block day2 space-y-3 pt-2">
+                    <div class="flex items-center justify-between border-t border-slate-800/80 pt-4">
+                        <span class="text-xs font-extrabold tracking-wider text-teal-400 uppercase flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span> Day 2 • Sunday 11 Oct
+                        </span>
+                        <span class="text-[10px] text-teal-300 bg-teal-950/80 border border-teal-800/50 px-2 py-0.5 rounded-md">Transylvania Excursion</span>
+                    </div>
+
+                    <div class="p-3.5 bg-slate-800/50 rounded-2xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-white">Sunday Highlight Choice</span>
+                            <button onclick="switchTab('explorer')" class="text-[11px] text-brand-400 hover:text-brand-300 font-semibold flex items-center gap-1">
+                                Visual Cards
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Select between <span class="text-teal-300 font-medium">Salina Turda Underground Mine</span> (Recommended, 45m away), <span class="text-brand-300 font-medium">Alba Iulia Citadel</span>, or <span class="text-amber-300 font-medium">Sighișoara Citadel</span>.
+                        </p>
+                    </div>
+
+                    <div class="relative pl-6 border-l-2 border-slate-800 space-y-4">
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-teal-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-teal-400">09:00 AM - 04:00 PM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Day Trip Exploration</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Depart early via local bus, rented car, or Bolt to your chosen destination. Bring warm layers if visiting Salina Turda (constant 10-12°C).
+                            </p>
+                        </div>
+
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-brand-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-brand-300">07:30 PM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Return & Dinner in Cluj Old Town</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Head back to Cluj, unwind, and dine on traditional Transylvanian *sarmale* (cabbage rolls) or *mămăligă*.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 3 Timeline Block -->
+                <div class="day-block day3 space-y-3 pt-2">
+                    <div class="flex items-center justify-between border-t border-slate-800/80 pt-4">
+                        <span class="text-xs font-extrabold tracking-wider text-amber-400 uppercase flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Day 3 • Monday 12 Oct
+                        </span>
+                        <span class="text-[10px] text-amber-300 bg-amber-950/80 border border-amber-800/50 px-2 py-0.5 rounded-md">Departure Day</span>
+                    </div>
+
+                    <div class="relative pl-6 border-l-2 border-slate-800 space-y-4">
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-brand-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-brand-300">10:00 AM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Alexandru Borza Botanical Garden</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Explore 14 hectares of autumn foliage, Japanese Garden, and greenhouses. Easy morning stroll.
+                            </p>
+                        </div>
+
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-brand-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-brand-300">01:00 PM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Riverwalk & Souvenir Shopping</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Walk along Someșul Mic riverfront, grab lunch, pick up Romanian wine or artisanal souvenirs.
+                            </p>
+                        </div>
+
+                        <div class="relative">
+                            <div class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-amber-400 ring-4 ring-slate-900"></div>
+                            <div class="text-xs font-semibold text-amber-300">04:30 PM</div>
+                            <div class="text-sm font-medium text-white mt-0.5">Airport Transfer & Flight Home</div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Catch Bus #5 or #8 / Uber to Cluj International Airport. Flight leaves for LBA at <strong>18:30 EEST</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= BOOKINGS & STAY TAB ================= -->
+            <div id="view-booking" class="tab-view space-y-4 hidden">
+                
+                <!-- Flight Card with Accurate Times & Time Zone Breakdown -->
+                <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700/80 shadow-lg space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="p-2 rounded-lg bg-brand-500/20 text-brand-300">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                            </div>
+                            <div>
+                                <h2 class="text-sm font-bold text-white">Wizz Air Flight Schedule</h2>
+                                <p class="text-[10px] text-slate-400">Booking PNR: <span class="font-mono text-brand-300 font-semibold">FW344T</span> • Non-stop</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-1 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20">2 Passengers</span>
+                    </div>
+
+                    <!-- Timezone Notice Pill -->
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2">
+                        <span class="text-brand-400 font-bold">ℹ️ Time Zone:</span>
+                        <span>UK is <strong>BST (UTC+1)</strong> • Romania is <strong>EEST (UTC+3)</strong> (+2 hours difference)</span>
+                    </div>
+
+                    <!-- Flight Segment 1 (Outbound) -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs text-slate-400 font-medium">
+                            <span>OUTBOUND FLIGHT</span>
+                            <span>Fri, 9 Oct 2026</span>
+                        </div>
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="text-lg font-black text-white">LBA</div>
+                                    <div class="text-[10px] text-slate-400">Leeds Bradford</div>
+                                    <div class="text-xs font-semibold text-brand-300 mt-0.5">20:15 <span class="text-[9px] text-slate-400">(BST)</span></div>
+                                </div>
+                                <div class="flex flex-col items-center px-3">
+                                    <span class="text-[10px] text-emerald-400 font-bold font-mono">3h 00m duration</span>
+                                    <div class="w-24 h-0.5 bg-brand-500/50 my-1 relative">
+                                        <div class="absolute -right-1 -top-1 w-2.5 h-2.5 rounded-full bg-brand-400 animate-ping"></div>
+                                        <div class="absolute -right-1 -top-1 w-2.5 h-2.5 rounded-full bg-brand-400"></div>
+                                    </div>
+                                    <span class="text-[9px] text-teal-400">+2 hrs Time Diff</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-black text-white">CLJ</div>
+                                    <div class="text-[10px] text-slate-400">Cluj-Napoca</div>
+                                    <div class="text-xs font-semibold text-brand-300 mt-0.5">01:15 <span class="text-[9px] text-amber-400 font-bold">+1 day (EEST)</span></div>
+                                </div>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-slate-800/80 text-[10px] text-slate-400 flex justify-between">
+                                <span>Departure local: 20:15 BST</span>
+                                <span>Arrival local: 01:15 EEST (Sat morning)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flight Segment 2 (Inbound) -->
+                    <div class="space-y-2 pt-1">
+                        <div class="flex justify-between text-xs text-slate-400 font-medium">
+                            <span>INBOUND FLIGHT</span>
+                            <span>Mon, 12 Oct 2026</span>
+                        </div>
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="text-lg font-black text-white">CLJ</div>
+                                    <div class="text-[10px] text-slate-400">Cluj-Napoca</div>
+                                    <div class="text-xs font-semibold text-brand-300 mt-0.5">18:30 <span class="text-[9px] text-slate-400">(EEST)</span></div>
+                                </div>
+                                <div class="flex flex-col items-center px-3">
+                                    <span class="text-[10px] text-emerald-400 font-bold font-mono">3h 10m duration</span>
+                                    <div class="w-24 h-0.5 bg-brand-500/50 my-1 relative">
+                                        <div class="absolute -right-1 -top-1 w-2.5 h-2.5 rounded-full bg-brand-400"></div>
+                                    </div>
+                                    <span class="text-[9px] text-teal-400">-2 hrs Time Gain</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-black text-white">LBA</div>
+                                    <div class="text-[10px] text-slate-400">Leeds Bradford</div>
+                                    <div class="text-xs font-semibold text-brand-300 mt-0.5">19:40 <span class="text-[9px] text-slate-400">(BST)</span></div>
+                                </div>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-slate-800/80 text-[10px] text-slate-400 flex justify-between">
+                                <span>Departure local: 18:30 EEST</span>
+                                <span>Arrival local: 19:40 BST</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accommodation Card -->
+                <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700/80 shadow-lg space-y-3">
+                    <div class="flex justify-between items-start border-b border-slate-700 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="p-2 rounded-lg bg-teal-500/20 text-teal-300">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                            </div>
+                            <div>
+                                <h2 class="text-sm font-bold text-white">Studio Elegant și Boem</h2>
+                                <p class="text-[10px] text-teal-400">Centru • Self Check-in Keybox</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Address</span>
+                            <span class="font-medium text-white">Strada Someșului 7</span>
+                            <span class="text-[10px] text-slate-400 block mt-0.5">Cluj-Napoca, Romania</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Confirmation</span>
+                            <span class="font-mono font-bold text-brand-300">#5476131018</span>
+                            <span class="text-[10px] text-slate-400 block mt-0.5">Total: RON 774.24</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 flex gap-2">
+                        <a href="https://maps.google.com/?q=Strada+Somesului+7+Cluj-Napoca" target="_blank" class="flex-1 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-center text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                            Open Maps Location
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Emergency & Useful Info Quick Reference -->
+                <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Cluj Essentials</h3>
+                    <div class="text-xs text-slate-300 space-y-1.5">
+                        <div class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">Emergency Number</span>
+                            <span class="font-mono font-bold text-teal-400">112</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">Ride Apps</span>
+                            <span class="font-medium text-white">Bolt, Uber (Cards accepted everywhere)</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-slate-400">Local Currency</span>
+                            <span class="font-medium text-white">Romanian Leu (RON / Lei)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= DAY TRIP EXPLORER TAB (VISUAL CARDS) ================= -->
+            <div id="view-explorer" class="tab-view space-y-5 hidden">
+                
+                <div class="bg-gradient-to-r from-brand-900/60 to-slate-900 p-4 rounded-2xl border border-brand-500/30 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Day Trip Destinations</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Explore best Transylvania side-trips from Cluj</p>
+                    </div>
+                    <button onclick="switchTab('map')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1">
+                        🗺️ View Map
+                    </button>
+                </div>
+
+                <!-- Visual Card 1: Salina Turda -->
+                <div class="bg-slate-900 rounded-2xl border-2 border-teal-500/80 overflow-hidden shadow-2xl space-y-0 relative group">
+                    <!-- Hero Image Banner -->
+                    <div class="relative h-44 w-full bg-slate-950 overflow-hidden">
+                        <img src="https://visitbucharest.today/wp-content/uploads/2024/07/Turda-Salt-Mine-Salina-Turda.jpg" 
+                             alt="Salina Turda Underground Lake" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                             onerror="this.src='https://placehold.co/800x400/0f172a/14b8a6?text=Salina+Turda+Salt+Mine'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                        
+                        <div class="absolute top-3 left-3 bg-teal-500 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider shadow-md">
+                            ★ TOP RECOMMENDATION
+                        </div>
+                        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-teal-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg border border-teal-500/30">
+                            45 MIN AWAY
+                        </div>
+
+                        <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
+                            <div>
+                                <h3 class="text-lg font-black text-white drop-shadow-md">Salina Turda Salt Mine</h3>
+                                <p class="text-xs text-teal-300 font-medium drop-shadow">Subterranean Theme Park & Salt Lake</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Body Content -->
+                    <div class="p-4 space-y-3">
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            A world-famous futuristic salt mine 120 meters underground. Features a subterranean panoramic ferris wheel, mini-golf, rowboats on an underground salt lake, and therapeutic salt air.
+                        </p>
+
+                        <!-- Visual Specs Grid -->
+                        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Distance</span>
+                                <span class="font-bold text-white text-xs">35 km</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Est. Cost</span>
+                                <span class="font-bold text-teal-300 text-xs">50 RON (~£8)</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Temperature</span>
+                                <span class="font-bold text-amber-300 text-xs">10 - 12 °C Constant</span>
+                            </div>
+                        </div>
+
+                        <!-- Top Highlights Pills -->
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">🎡 Underground Ferris Wheel</span>
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">🚣 Salt Lake Boating</span>
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">📸 Sci-Fi Architecture</span>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="pt-2 flex gap-2">
+                            <button onclick="focusMapMarker(46.5867, 23.7872, 'Salina Turda')" class="flex-1 py-2 bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1">
+                                📍 Locate on Map
+                            </button>
+                            <a href="https://salinaturda.eu" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center">
+                                Official Site ↗
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Card 2: Alba Iulia Citadel -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl space-y-0 relative group">
+                    <div class="relative h-40 w-full bg-slate-950 overflow-hidden">
+                        <img src="https://www.historyhit.com/app/uploads/2020/11/Alba-Iulia-Fortress.jpg" 
+                             alt="Alba Iulia Citadel" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                             onerror="this.src='https://placehold.co/800x400/0f172a/7c3aed?text=Alba+Iulia+Citadel'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                        
+                        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-brand-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg border border-brand-500/30">
+                            1.5 HR AWAY
+                        </div>
+
+                        <div class="absolute bottom-3 left-4 right-4">
+                            <h3 class="text-lg font-black text-white drop-shadow-md">Alba Carolina Citadel</h3>
+                            <p class="text-xs text-brand-300 font-medium drop-shadow">Star-Shaped Vauban Citadel & Roman Ruins</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Romania's largest star-shaped fortress. Step inside magnificent Baroque gates, walk ancient moat pathways, watch ceremonial guard changes in historic uniform, and visit Roman Principia ruins.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Distance</span>
+                                <span class="font-bold text-white text-xs">95 km</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Transport</span>
+                                <span class="font-bold text-brand-300 text-xs">Train or Bus</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Entry</span>
+                                <span class="font-bold text-emerald-400 text-xs">Free Grounds</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">⚔️ Guard Changing Ritual</span>
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">🏛️ Roman Castrum</span>
+                        </div>
+
+                        <div class="pt-2 flex gap-2">
+                            <button onclick="focusMapMarker(46.0686, 23.5714, 'Alba Iulia')" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-brand-300 font-bold rounded-xl text-xs transition border border-brand-500/30 flex items-center justify-center gap-1">
+                                📍 Locate on Map
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Card 3: Sighișoara Citadel -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl space-y-0 relative group">
+                    <div class="relative h-40 w-full bg-slate-950 overflow-hidden">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5c1AZqa_yl5MdpUKFMj6gB3EJn3uSJTXdNmthByLZuL5aKeNQyA_hDno&s=10" 
+                             alt="Sighișoara Medieval Citadel" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                             onerror="this.src='https://placehold.co/800x400/0f172a/f59e0b?text=Sighisoara+Citadel'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                        
+                        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg border border-amber-500/30">
+                            2.5 - 3 HRS AWAY
+                        </div>
+
+                        <div class="absolute bottom-3 left-4 right-4">
+                            <h3 class="text-lg font-black text-white drop-shadow-md">Sighișoara Medieval Citadel</h3>
+                            <p class="text-xs text-amber-300 font-medium drop-shadow">UNESCO World Heritage & Vlad Impaler Birthplace</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            One of Europe's best-preserved inhabited medieval fortresses. Explore pastel-colored cobblestone streets, climb the iconic 14th-century Clock Tower, and visit the house where Dracula (Vlad the Impaler) was born.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Distance</span>
+                                <span class="font-bold text-white text-xs">155 km</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Best For</span>
+                                <span class="font-bold text-amber-300 text-xs">Medieval Fans</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Clock Tower</span>
+                                <span class="font-bold text-white text-xs">20 RON</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">🏰 Clock Tower Views</span>
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">🧛 Vlad Impaler House</span>
+                        </div>
+
+                        <div class="pt-2 flex gap-2">
+                            <button onclick="focusMapMarker(46.2197, 24.7928, 'Sighișoara')" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold rounded-xl text-xs transition border border-amber-500/30 flex items-center justify-center gap-1">
+                                📍 Locate on Map
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Card 4: Cheile Turzii Nature Reserve -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl space-y-0 relative group">
+                    <div class="relative h-40 w-full bg-slate-950 overflow-hidden">
+                        <img src="https://www.salinaturda.eu/wp-content/uploads/2016/09/Cheile-Turzii-8.jpg" 
+                             alt="Cheile Turzii Canyon" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                             onerror="this.src='https://placehold.co/800x400/0f172a/10b981?text=Cheile+Turzii+Gorge'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                        
+                        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-emerald-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                            50 MIN AWAY
+                        </div>
+
+                        <div class="absolute bottom-3 left-4 right-4">
+                            <h3 class="text-lg font-black text-white drop-shadow-md">Cheile Turzii & Rimetea</h3>
+                            <p class="text-xs text-emerald-300 font-medium drop-shadow">Limestone Canyon Hiking & Traditional Village</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Dramatic 300m high limestone cliffs canyon with scenic rope bridge trails along Hasdate river. Combine with a visit to Rimetea, a picturesque UNESCO candidate village with white houses under Piatra Secuiului mountain.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Distance</span>
+                                <span class="font-bold text-white text-xs">42 km</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Type</span>
+                                <span class="font-bold text-emerald-300 text-xs">Nature Trail</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/80">
+                                <span class="text-slate-400 block">Hike Duration</span>
+                                <span class="font-bold text-white text-xs">2 - 3 hrs</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex gap-2">
+                            <button onclick="focusMapMarker(46.5647, 23.6732, 'Cheile Turzii')" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold rounded-xl text-xs transition border border-emerald-500/30 flex items-center justify-center gap-1">
+                                📍 Locate on Map
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= INTERACTIVE MAP TAB ================= -->
+            <div id="view-map" class="tab-view space-y-3 hidden">
+                
+                <!-- Map Controls Header -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Interactive Destination Map</h2>
+                        <p class="text-[10px] text-slate-400">Click markers to view details & Google Directions</p>
+                    </div>
+                    <button onclick="resetMapView()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold rounded-lg border border-slate-700 transition">
+                        Reset Zoom
+                    </button>
+                </div>
+
+                <!-- Category Filter Chips -->
+                <div class="flex space-x-1.5 overflow-x-auto pb-1 no-scrollbar text-[11px]">
+                    <button onclick="filterMapCategory('all')" id="map-filter-all" class="map-chip px-2.5 py-1 rounded-lg font-medium bg-brand-500/20 text-brand-300 border border-brand-500/40 whitespace-nowrap">All Pins</button>
+                    <button onclick="filterMapCategory('city')" id="map-filter-city" class="map-chip px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">Cluj Sights</button>
+                    <button onclick="filterMapCategory('daytrip')" id="map-filter-daytrip" class="map-chip px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">Day Trips</button>
+                    <button onclick="filterMapCategory('stay')" id="map-filter-stay" class="map-chip px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">Stay & Airport</button>
+                </div>
+
+                <!-- Leaflet Interactive Canvas Container -->
+                <div class="relative w-full h-[380px] rounded-2xl border border-slate-800 shadow-2xl overflow-hidden z-10">
+                    <div id="leaflet-map" class="w-full h-full bg-slate-950"></div>
+                </div>
+
+                <!-- Quick Location List Shortcuts -->
+                <div class="space-y-2 pt-1">
+                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Quick Jump To Spot</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button onclick="focusMapMarker(46.7704, 23.5898, 'Unirii Square')" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-xl border border-slate-800 text-left transition flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-brand-400"></span>
+                            <div>
+                                <div class="font-bold text-white text-[11px]">Unirii Square</div>
+                                <div class="text-[9px] text-slate-400">Old Town Center</div>
+                            </div>
+                        </button>
+
+                        <button onclick="focusMapMarker(46.5867, 23.7872, 'Salina Turda')" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-xl border border-slate-800 text-left transition flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                            <div>
+                                <div class="font-bold text-teal-300 text-[11px]">Salina Turda</div>
+                                <div class="text-[9px] text-slate-400">Salt Mine (45m)</div>
+                            </div>
+                        </button>
+
+                        <button onclick="focusMapMarker(46.7788, 23.5812, 'Cetățuia Park')" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-xl border border-slate-800 text-left transition flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <div>
+                                <div class="font-bold text-white text-[11px]">Cetățuia Viewpoint</div>
+                                <div class="text-[9px] text-slate-400">Sunset Panoramic</div>
+                            </div>
+                        </button>
+
+                        <button onclick="focusMapMarker(46.7852, 23.6862, 'Cluj Airport')" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-xl border border-slate-800 text-left transition flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                            <div>
+                                <div class="font-bold text-white text-[11px]">CLJ Airport</div>
+                                <div class="text-[9px] text-slate-400">Arrival & Departure</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Fixed Bottom App Footer Bar -->
+        <footer class="absolute bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-5 py-3 flex justify-between items-center z-30">
+            <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div>
+                <span class="text-[11px] font-medium text-slate-300">Cluj Time: <span id="cluj-time" class="font-mono text-white font-bold">--:--</span></span>
+            </div>
+            <button onclick="toggleModal('currency-modal')" class="text-xs text-brand-300 font-semibold hover:underline flex items-center gap-1">
+                💱 1 GBP ≈ 5.92 RON
+            </button>
+        </footer>
+
+        <!-- Currency Converter Modal -->
+        <div id="currency-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xs p-5 shadow-2xl space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span>💱</span> Quick Currency Converter
+                    </h3>
+                    <button onclick="toggleModal('currency-modal')" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+                </div>
+
+        <!-- Add to Home Screen Instructions Modal -->
+        <div id="install-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xs p-5 shadow-2xl space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span>📱</span> View as App on Phone
+                    </h3>
+                    <button onclick="toggleModal('install-modal')" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+                </div>
+
+                <div class="space-y-3 text-xs text-slate-300">
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                        <strong class="text-teal-400 font-semibold block">iPhone (Safari):</strong>
+                        <p class="text-[11px] leading-relaxed">Tap the <span class="text-white font-bold">Share</span> icon (square with arrow) at the bottom of Safari, then select <span class="text-white font-bold">"Add to Home Screen"</span>.</p>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                        <strong class="text-brand-300 font-semibold block">Android (Chrome):</strong>
+                        <p class="text-[11px] leading-relaxed">Tap the <span class="text-white font-bold">3 dots menu</span> in the top right of Chrome, then select <span class="text-white font-bold">"Add to Home Screen"</span> or <span class="text-white font-bold">"Install app"</span>.</p>
+                    </div>
+                </div>
+
+                <button onclick="toggleModal('install-modal')" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl transition">
+                    Got it!
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Global Leaflet map reference
+        let map = null;
+        let mapMarkers = [];
+
+        // Pin Locations Dataset
+        const mapLocations = [
+            { id: 'stay', category: 'stay', lat: 46.7761, lng: 23.5960, title: 'Studio Accommodation', desc: 'Strada Someșului 7 (Self check-in)', color: '#14b8a6' },
+            { id: 'airport', category: 'stay', lat: 46.7852, lng: 23.6862, title: 'Cluj International Airport (CLJ)', desc: 'Arrival & Departure Point', color: '#f43f5e' },
+            
+            { id: 'unirii', category: 'city', lat: 46.7704, lng: 23.5898, title: "Unirii Square & St. Michael's", desc: 'Heart of Old Town & Gothic Church', color: '#8b5cf6' },
+            { id: 'banffy', category: 'city', lat: 46.7709, lng: 23.5919, title: 'Bánffy Palace Art Museum', desc: 'Baroque Palace & National Art Gallery', color: '#8b5cf6' },
+            { id: 'cetatuia', category: 'city', lat: 46.7788, lng: 23.5812, title: 'Cetățuia Park Viewpoint', desc: 'Panoramic Sunset View of Cluj', color: '#f59e0b' },
+            { id: 'botanical', category: 'city', lat: 46.7622, lng: 23.5866, title: 'Botanical Garden Alexandru Borza', desc: '14 Ha Gardens & Japanese Garden', color: '#8b5cf6' },
+            
+            { id: 'salina', category: 'daytrip', lat: 46.5867, lng: 23.7872, title: 'Salina Turda Salt Mine', desc: 'Subterranean Theme Park (45 min away)', color: '#14b8a6' },
+            { id: 'cheile', category: 'daytrip', lat: 46.5647, lng: 23.6732, title: 'Cheile Turzii Canyon', desc: 'Limestone Gorge & Hiking Trails', color: '#10b981' },
+            { id: 'albaiulia', category: 'daytrip', lat: 46.0686, lng: 23.5714, title: 'Alba Iulia Citadel', desc: 'Star-shaped Vauban Fortress (1.5 hrs away)', color: '#8b5cf6' },
+            { id: 'sighisoara', category: 'daytrip', lat: 46.2197, lng: 24.7928, title: 'Sighișoara Medieval Citadel', desc: 'UNESCO Citadel & Dracula Birthplace', color: '#f59e0b' }
+        ];
+
+        // Tab Switcher Logic
+        function switchTab(tabId) {
+            // Hide all views
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-400');
+            });
+
+            // Show selected view
+            const selectedView = document.getElementById('view-' + tabId);
+            if (selectedView) {
+                selectedView.classList.remove('hidden');
+            }
+
+            // Activate button
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+                activeBtn.classList.remove('text-slate-400');
+            }
+
+            // Initialize or resize Leaflet map when map tab is opened
+            if (tabId === 'map') {
+                setTimeout(() => {
+                    initLeafletMap();
+                }, 100);
+            }
+        }
+
+        function initLeafletMap() {
+            if (!map) {
+                // Centered near Cluj-Napoca
+                map = L.map('leaflet-map').setView([46.7712, 23.5898], 11);
+
+                // Add dark matter tile layer from CartoDB
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+                    subdomains: 'abcd',
+                    maxZoom: 19
+                }).addTo(map);
+
+                // Render all markers
+                renderMapMarkers('all');
+            } else {
+                map.invalidateSize();
+            }
+        }
+
+        function renderMapMarkers(category) {
+            if (!map) return;
+
+            // Clear existing markers
+            mapMarkers.forEach(m => map.removeLayer(m));
+            mapMarkers = [];
+
+            const bounds = L.latLngBounds();
+
+            mapLocations.forEach(loc => {
+                if (category === 'all' || loc.category === category) {
+                    // Create circle marker with custom color glow
+                    const marker = L.circleMarker([loc.lat, loc.lng], {
+                        radius: 8,
+                        fillColor: loc.color,
+                        color: '#ffffff',
+                        weight: 2,
+                        opacity: 0.9,
+                        fillOpacity: 0.85
+                    }).addTo(map);
+
+                    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`;
+
+                    const popupContent = `
+                        <div class="text-xs space-y-1">
+                            <strong class="text-sm font-bold block text-white">${loc.title}</strong>
+                            <p class="text-slate-300 text-[11px] leading-snug">${loc.desc}</p>
+                            <div class="pt-2">
+                                <a href="${gmapsUrl}" target="_blank" class="inline-block bg-brand-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-md hover:bg-brand-500 transition">Get Directions ↗</a>
+                            </div>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupContent);
+                    mapMarkers.push(marker);
+                    bounds.extend([loc.lat, loc.lng]);
+                }
+            });
+
+            if (mapMarkers.length > 0) {
+                map.fitBounds(bounds, { padding: [30, 30] });
+            }
+        }
+
+        function filterMapCategory(cat) {
+            // Update chip styles
+            document.querySelectorAll('.map-chip').forEach(chip => {
+                chip.classList.remove('bg-brand-500/20', 'text-brand-300', 'border-brand-500/40');
+                chip.classList.add('bg-slate-800', 'text-slate-400');
+            });
+
+            const activeChip = document.getElementById('map-filter-' + cat);
+            if (activeChip) {
+                activeChip.classList.remove('bg-slate-800', 'text-slate-400');
+                activeChip.classList.add('bg-brand-500/20', 'text-brand-300', 'border-brand-500/40');
+            }
+
+            renderMapMarkers(cat);
+        }
+
+        function focusMapMarker(lat, lng, name) {
+            switchTab('map');
+            setTimeout(() => {
+                if (map) {
+                    map.setView([lat, lng], 13, { animate: true });
+                    mapMarkers.forEach(m => {
+                        const pos = m.getLatLng();
+                        if (Math.abs(pos.lat - lat) < 0.001 && Math.abs(pos.lng - lng) < 0.001) {
+                            m.openPopup();
+                        }
+                    });
+                }
+            }, 250);
+        }
+
+        function resetMapView() {
+            filterMapCategory('all');
+        }
+
+        // Day Filter Logic
+        function filterDay(dayId) {
+            document.querySelectorAll('.day-filter').forEach(btn => {
+                btn.classList.remove('bg-brand-500/20', 'text-brand-300', 'border-brand-500/40');
+                btn.classList.add('bg-slate-800', 'text-slate-400');
+            });
+
+            const activeFilter = document.getElementById('day-' + dayId);
+            if (activeFilter) {
+                activeFilter.classList.remove('bg-slate-800', 'text-slate-400');
+                activeFilter.classList.add('bg-brand-500/20', 'text-brand-300', 'border-brand-500/40');
+            }
+
+            document.querySelectorAll('.day-block').forEach(block => {
+                if (dayId === 'all') {
+                    block.classList.remove('hidden');
+                } else {
+                    if (block.classList.contains(dayId)) {
+                        block.classList.remove('hidden');
+                    } else {
+                        block.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        // Modal Toggle
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.toggle('hidden');
+            }
+        }
+
+        // Live Currency Converter Calculator
+        function convertCurrency() {
+            const ronVal = parseFloat(document.getElementById('ron-input').value) || 0;
+            const gbp = (ronVal / 5.92).toFixed(2);
+            const eur = (ronVal / 4.97).toFixed(2);
+
+            document.getElementById('gbp-result').textContent = `£${gbp}`;
+            document.getElementById('eur-result').textContent = `€${eur}`;
+        }
+
+        // Live Cluj Clock (Europe/Bucharest timezone)
+        function updateClujClock() {
+            const now = new Date();
+            const options = { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const timeStr = new Intl.DateTimeFormat([], options).format(now);
+            const clockEl = document.getElementById('cluj-time');
+            if (clockEl) {
+                clockEl.textContent = timeStr;
+            }
+        }
+
+        // Initialize clock loop
+        setInterval(updateClujClock, 1000);
+        updateClujClock();
+    </script>
+</body>
+</html>
